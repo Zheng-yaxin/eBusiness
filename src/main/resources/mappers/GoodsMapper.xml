@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ch.ebusiness.repository.admin.GoodsRepository">
+	<select id="selectAllGoods"  resultType="integer">
+		select count(*) from goodstable 
+	</select>
+	<!-- 分页查询 -->
+	<select id="selectAllGoodsByPage"  resultType="Goods">
+		select gt.*,gy.typename
+		 from goodstable gt,goodstype gy 
+		where gt.goodstype_id = gy.id
+		order by id desc limit #{startIndex}, #{perPageSize} 
+	</select>
+	<!-- 添加商品 -->
+	<insert id="addGoods" parameterType="Goods">
+		insert into goodstable (id,gname,goprice,grprice,gstore,stock,gpicture,goodstype_id,status)
+		values (null, #{gname}, #{goprice}, #{grprice}, #{gstore}, #{stock}, #{gpicture}, #{goodstype_id}, #{status})
+	</insert>
+	<!-- 按类型查询商品时添加status条件 -->
+	<select id="selectByType" parameterType="int" resultType="Goods">
+		select * from goodstable where goodstype_id = #{typeId} and status = 1  <!-- 新增status条件 -->
+	</select>
+	<!-- 查询商品类型 -->
+	<select id="selectAllGoodsType"  resultType="GoodsType">
+		select * from goodstype
+	</select>
+	<!-- 查询商品详情 -->
+	<select id="selectAGoods"  resultType="Goods">
+		select 
+			gt.*, gy.typename 
+		from 
+			goodstable gt,goodstype gy 
+		where 
+			gt.goodstype_id = gy.id 
+			and gt.id = #{id}
+	</select>
+	<!-- 前台查询商品列表时添加status条件 -->
+	<select id="selectAllGoods" resultType="Goods">
+		select * from goodstable where status = 1  <!-- 新增条件：只查上架商品 -->
+	</select>
+	<!-- 前台查询商品 - 只查询上架商品 -->
+	<select id="selectOnSaleGoods" resultType="Goods">
+		select * from goodstable where status = 1
+	</select>
+	<!-- 删除单个商品 -->
+	<delete id="deleteAGoods" parameterType="Integer">
+		delete from goodstable where id=#{id}
+	</delete>
+	<!-- 修改商品 -->
+	<update id="updateGoods" parameterType="Goods">
+		update goodstable set
+							  gname = #{gname},
+							  goprice = #{goprice},
+							  grprice = #{grprice},
+							  gstore = #{gstore},
+							  stock = #{stock},
+							  gpicture = #{gpicture},
+							  goodstype_id = #{goodstype_id},
+							  status = #{status}
+		where id = #{id}
+	</update>
+  <select id="selectFocusGoods" parameterType="integer" resultType="map">
+  	select * from focustable where goodstable_id = #{id}
+  </select>
+  <select id="selectCartGoods" parameterType="integer" resultType="map">
+  	select * from carttable where goodstable_id = #{id}
+  </select>
+  <select id="selectOrderGoods" parameterType="integer" resultType="map">
+  	select * from orderdetail where goodstable_id = #{id}
+  </select>
+</mapper>
